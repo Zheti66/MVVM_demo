@@ -1,0 +1,36 @@
+﻿ОТЧЕТ ПЗ 11 — РЕФАКТОРИНГ К MVVM
+Вариант 5. Калькулятор чаевых.
+ФИО: Жетибаев Еркин Киясович
+
+1. НАРУШЕНИЯ В ИСХОДНОМ MainWindow.xaml.cs
+
+1) Смешение UI и бизнес-логики — строки 30-42: в одном методе
+   Calculate() и разбор текста, и валидация, и формулы, и вывод.
+2) Магическое число — строка 40: "100m" без пояснения.
+3) Дублирование кода — строки 31-38: три одинаковых блока TryParse+return.
+4) Нельзя тестировать без окна — логика внутри класса MainWindow : Window.
+5) Обращения к контролам по x:Name — строки 21-24, 31-42
+   (BillTextBox, TipTextBox, ErrorTextBlock и др.).
+
+2. СВЕРКА БЫЛО / СТАЛО
+
+Запуск: было 1500/10/2 → "Чаевые: 150,00", "С каждого: 825,00" —
+        стало то же самое.
+Ошибки: -5 → "Счёт >= 0"; abc → "Чаевые >= 0"; 0 → "Человек > 0" —
+        работает одинаково.
+Пересчёт при вводе — работает (TextChanged заменён на
+        UpdateSourceTrigger=PropertyChanged).
+Формат N2 — сохранён.
+
+Вывод: поведение и внешний вид не изменились.
+
+3. СТРУКТУРА ПОСЛЕ РЕФАКТОРИНГА
+
+Models/TipCalculator.cs      — формулы, константа, валидация
+ViewModels/ViewModelBase.cs  — INotifyPropertyChanged, SetProperty<T>
+ViewModels/TipViewModel.cs   — свойства вместо контролов
+MainWindow.xaml              — DataContext + {Binding}
+MainWindow.xaml.cs           — удалён
+
+Проверено: нет using System.Windows.Controls в ViewModels,
+нет Name у контролов, MainWindow.xaml.cs удалён.
