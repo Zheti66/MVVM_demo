@@ -6,29 +6,32 @@
         xmlns:local="clr-namespace:_5var"
         xmlns:vm="clr-namespace:_5var.ViewModels"
         mc:Ignorable="d"
-        Title="MainWindow" Height="300" Width="400">
+        Title="MainWindow" Height="380" Width="400">
     <Window.DataContext>
         <vm:TipViewModel />
     </Window.DataContext>
 
     <StackPanel Margin="20">
         <TextBlock Text="Сумма счёта:" />
-        <TextBox Text="{Binding BillText, UpdateSourceTrigger=PropertyChanged}"
-                 Margin="0,4,0,12" />
+        <TextBox Text="{Binding BillText}" Margin="0,4,0,12" />
 
         <TextBlock Text="Чаевые (%):" />
-        <TextBox Text="{Binding TipText, UpdateSourceTrigger=PropertyChanged}"
-                 Margin="0,4,0,12" />
+        <TextBox Text="{Binding TipText}" Margin="0,4,0,12" />
 
         <TextBlock Text="Человек за столом:" />
-        <TextBox Text="{Binding PeopleText, UpdateSourceTrigger=PropertyChanged}"
-                 Margin="0,4,0,12" />
+        <TextBox Text="{Binding PeopleText}" Margin="0,4,0,12" />
 
-        <TextBlock Text="{Binding TipAmountText}" />
+        <TextBlock Text="{Binding TipAmount, StringFormat='Чаевые: {0:N2}'}" />
         <TextBlock FontWeight="SemiBold" FontSize="16"
-                   Text="{Binding PerPersonText}" />
+                   Text="{Binding PerPersonTotal, StringFormat='С каждого: {0:N2}'}" />
         <TextBlock Foreground="Red"
                    HorizontalAlignment="Center" Margin="5"
                    Text="{Binding ErrorText}" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
+            <Button Content="Рассчитать" Command="{Binding CalculateCommand}" Width="100" Margin="5"/>
+            <Button Content="Сбросить" Command="{Binding ResetCommand}" Width="100" Margin="5"/>
+            <Button Content="Скопировать" Command="{Binding CopyCommand}" Width="100" Margin="5"/>
+        </StackPanel>
     </StackPanel>
 </Window>

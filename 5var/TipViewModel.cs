@@ -1,4 +1,6 @@
-﻿using _5var.Models;
+﻿using System.Windows;
+using _5var.Commands;
+using _5var.Models;
 
 namespace _5var.ViewModels
 {
@@ -6,27 +8,29 @@ namespace _5var.ViewModels
     {
         private readonly TipCalculator _calc = new();
 
+        //  Свойства ввода 
         private string _billText = "1500";
         public string BillText
         {
             get => _billText;
-            set { if (SetProperty(ref _billText, value)) Recalculate(); }
+            set => SetProperty(ref _billText, value); 
         }
 
         private string _tipText = "10";
         public string TipText
         {
             get => _tipText;
-            set { if (SetProperty(ref _tipText, value)) Recalculate(); }
+            set => SetProperty(ref _tipText, value);
         }
 
         private string _peopleText = "2";
         public string PeopleText
         {
             get => _peopleText;
-            set { if (SetProperty(ref _peopleText, value)) Recalculate(); }
+            set => SetProperty(ref _peopleText, value);
         }
 
+        // Свойства вывода
         private string _errorText = "";
         public string ErrorText
         {
@@ -34,34 +38,70 @@ namespace _5var.ViewModels
             private set => SetProperty(ref _errorText, value);
         }
 
-        private string _tipAmountText = "";
-        public string TipAmountText
+        private decimal _tipAmount = 0;
+        public decimal TipAmount
         {
-            get => _tipAmountText;
-            private set => SetProperty(ref _tipAmountText, value);
+            get => _tipAmount;
+            set
+            {
+                if (SetProperty(ref _tipAmount, value))
+                {
+                    CopyCommand.RaiseCanExecuteChanged(); // Проверка, можно ли включить кнопку "Копировать"
+                }
+            }
         }
 
-        private string _perPersonText = "";
-        public string PerPersonText
+        private decimal _perPersonTotal = 0;
+        public decimal PerPersonTotal
         {
-            get => _perPersonText;
-            private set => SetProperty(ref _perPersonText, value);
+            get => _perPersonTotal;
+            set => SetProperty(ref _perPersonTotal, value);
         }
 
-        private void Recalculate()
+        //  Команды 
+        public RelayCommand CalculateCommand { get; }
+        public RelayCommand ResetCommand { get; }
+        public RelayCommand CopyCommand { get; }
+
+        public TipViewModel()
         {
+            CalculateCommand = new RelayCommand(Calculate);
+            ResetCommand = new RelayCommand(Reset);
+            // Кнопка "Копировать" активна, только если чаевые > 0
+            CopyCommand = new RelayCommand(Copy, () => TipAmount > 0);
+        }
+
+        private void Calculate()
+        {
+            ErrorText = "";
             var error = _calc.Validate(BillText, TipText, PeopleText);
             if (error != null)
             {
                 ErrorText = error;
                 return;
             }
-            ErrorText = "";
+
             var b = decimal.Parse(BillText);
             var t = decimal.Parse(TipText);
             var p = int.Parse(PeopleText);
-            TipAmountText = $"Чаевые: {_calc.CalculateTip(b, t):N2}";
-            PerPersonText = $"С каждого: {_calc.CalculatePerPerson(b, t, p):N2}";
+
+            TipAmount = _calc.CalculateTip(b, t);
+            PerPersonTotal = _calc.CalculatePerPerson(b, t, p);
+        }
+
+        private void Reset()
+        {
+            BillText = "1500";
+            TipText = "10";
+            PeopleText = "2";
+            TipAmount = 0;
+            PerPersonTotal = 0;
+            ErrorText = "";
+        }
+
+        private void Copy()
+        {
+            Clipboard.SetText(PerPersonTotal.ToString("N2"));
         }
     }
 }
